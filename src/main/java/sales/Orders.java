@@ -12,12 +12,17 @@ public class Orders {
     }
 
     public static List<Product> allOrderedProducts() {
-        return ORDERS.values().stream().flatMap(order -> order.lines().stream()).map(OrderLine::product).distinct().toList();
+        return ORDERS.values().stream().
+                flatMap(order -> order.lines().stream())
+                .map(OrderLine::product)
+                .distinct()
+                .toList();
     }
 
     public static BigDecimal orderTotal(Order order) {
         return order.lines().stream()
-                .map(orderLine -> orderLine.product().price().multiply(new BigDecimal(orderLine.quantity()))).reduce(BigDecimal.ZERO, BigDecimal::add);
+                .map(orderLine -> orderLine.product().price().multiply(new BigDecimal(orderLine.quantity())))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     public static Map<String, BigDecimal> revenueByCustomer() {
@@ -41,7 +46,7 @@ public class Orders {
         return ORDERS.values().stream()
                 .flatMap(order -> order.lines().stream())
                 .collect(Collectors.groupingBy(
-                        orderLine -> orderLine.product().name(),
+                        orderLine -> orderLine.product().sku(),
                         Collectors.summingInt(OrderLine::quantity)
                 ));
 
@@ -60,7 +65,8 @@ public class Orders {
     }
 
     public static Optional<Order> largestOrder() {
-        return ORDERS.values().stream().max(Comparator.comparing(Orders::orderTotal));
+        return ORDERS.values().stream()
+                .max(Comparator.comparing(Orders::orderTotal));
     }
 
 }
