@@ -105,6 +105,9 @@ public class Main {
         Report loadedReport = ReportProcessor.loadReport(outputJson);
         System.out.println(loadedReport);
         System.out.println(rep1.totalRevenue().equals(loadedReport.totalRevenue()));
+
+        Path apiResponse = Path.of("api-response.json");
+        System.out.println(SalesLoader.readFromApiResponse(apiResponse));
     }
 
 
