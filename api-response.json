@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "meta": {
+    "requestId": "abc-123",
+    "durationMs": 42
+  },
+  "data": {
+    "sales": [
+      {
+        "date": "2026-11-25",
+        "productId": 101,
+        "productName": "Laptop",
+        "category": "ELECTRONICS",
+        "quantity": 2,
+        "unitPrice": 3499.99
+      },
+      {
+        "date": "2026-11-25",
+        "productId": 104,
+        "productName": "Monitor",
+        "category": "ELECTRONICS",
+        "quantity": 1,
+        "unitPrice": 899.00
+      },
+      {
+        "date": "2026-11-26",
+        "productId": 405,
+        "productName": "Table",
+        "category": "FURNITURE",
+        "quantity": 1,
+        "unitPrice": 799.00
+      }
+    ]
+  }
+}
