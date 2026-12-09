@@ -88,9 +88,11 @@ public class Main {
         Order END = new Order("END", "END", BigDecimal.ZERO);
         System.out.println(processor.buildSummary(order).join());
 
-
+//        CZĘŚĆ 4 - kolejka i liczniki
         AtomicInteger processed = new AtomicInteger(0);
         AtomicInteger rejected = new AtomicInteger(0);
+        Queue<CompletableFuture<Void>> queueFutures = new ConcurrentLinkedQueue<>();
+        ConcurrentHashMap<String, Integer> ordersPerCustomer = new ConcurrentHashMap<>();
         Thread producer = new Thread(() -> {
             try {
                 for (int i = 0; i < 30; i++) {
@@ -118,14 +120,19 @@ public class Main {
                 if (consumeOrder.id().equals("END")) {
                     break;
                 }
-                processor.processAsync(consumeOrder)
+                queueFutures.add(processor.processAsync(consumeOrder)
                         .thenAccept(result -> {
                             if (result.success()) {
                                 processed.incrementAndGet();
                             } else {
                                 rejected.incrementAndGet();
                             }
-                        });
+                        }));
+                ordersPerCustomer.merge(
+                        consumeOrder.customer(),
+                        1,
+                        Integer::sum
+                );
             }
         };
 
@@ -148,9 +155,16 @@ public class Main {
             throw new RuntimeException(e);
         }
 
+        CompletableFuture.allOf(
+                queueFutures.toArray(CompletableFuture[]::new)
+        ).join();
         System.out.println(processed);
         System.out.println(rejected);
+        int total = ordersPerCustomer.values().stream()
+                .mapToInt(Integer::intValue)
+                .sum();
 
+        System.out.println("Total orders: " + total);
 
         processor.shutdown();
     }
