@@ -3,7 +3,9 @@ package multithreading;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Queue;
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
 
 
 // AtomicInteger is not enough, because normal map putIfAbsent isn't atomic.
@@ -12,6 +14,7 @@ public class Main {
     public static void main(String[] args) throws ExecutionException, InterruptedException {
         ExecutorService executor = Executors.newFixedThreadPool(10);
         BookingSystem bookingSystem = new BookingSystem();
+        PaymentService paymentService = new PaymentService();
 
         Callable<Integer> task = () -> {
             int succesfull = 0;
@@ -82,8 +85,72 @@ public class Main {
         }
 
         Order order = new Order("ORD-001", "John", new BigDecimal("150.00"));
-
+        Order END = new Order("END", "END", BigDecimal.ZERO);
         System.out.println(processor.buildSummary(order).join());
+
+
+        AtomicInteger processed = new AtomicInteger(0);
+        AtomicInteger rejected = new AtomicInteger(0);
+        Thread producer = new Thread(() -> {
+            try {
+                for (int i = 0; i < 30; i++) {
+                    OrderQueue.QUEQUE.put(order);
+                }
+                for (int i = 0; i < 3; i++) {
+                    OrderQueue.QUEQUE.put(END);
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+
+        });
+
+
+        Runnable consume = () -> {
+            while (true) {
+                Order consumeOrder = null;
+                try {
+                    consumeOrder = OrderQueue.QUEQUE.take();
+                    System.out.println(consumeOrder + Thread.currentThread().getName());
+                } catch (InterruptedException e) {
+                    throw new RuntimeException(e);
+                }
+                if (consumeOrder.id().equals("END")) {
+                    break;
+                }
+                processor.processAsync(consumeOrder)
+                        .thenAccept(result -> {
+                            if (result.success()) {
+                                processed.incrementAndGet();
+                            } else {
+                                rejected.incrementAndGet();
+                            }
+                        });
+            }
+        };
+
+
+        Thread consumer1 = new Thread(consume);
+        Thread consumer2 = new Thread(consume);
+        Thread consumer3 = new Thread(consume);
+
+        producer.start();
+        consumer1.start();
+        consumer2.start();
+        consumer3.start();
+
+        try {
+            producer.join();
+            consumer1.join();
+            consumer2.join();
+            consumer3.join();
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+
+        System.out.println(processed);
+        System.out.println(rejected);
+
 
         processor.shutdown();
     }

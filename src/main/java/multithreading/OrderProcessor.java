@@ -16,7 +16,7 @@ public class OrderProcessor {
     private final InventoryService inventoryService = new InventoryService();
     private final EmailService emailService = new EmailService();
 
-    private OrderResult processOrder(Order order) {
+    public OrderResult processOrder(Order order) {
         return new OrderResult(
                 order.id(),
                 true,
@@ -122,6 +122,8 @@ public class OrderProcessor {
                 .map(CompletableFuture::join)
                 .toList();
     }
+
+
 
 }
 //13
