@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.concurrent.*;
 
 
-
 public class OrderProcessor {
     OrderProcessor(int threads) {
         executorService = Executors.newFixedThreadPool(threads);
@@ -17,11 +16,26 @@ public class OrderProcessor {
     private final EmailService emailService = new EmailService();
 
     public OrderResult processOrder(Order order) {
-        return new OrderResult(
-                order.id(),
-                true,
-                "Order processed successfully"
-        );
+        try {
+            boolean paymentSuccess = paymentService.charge(order);
+
+            if (!paymentSuccess) {
+                return new OrderResult(order.id(), false, "Payment failed");
+            }
+
+            boolean inventorySuccess = inventoryService.reserve(order);
+
+            if (!inventorySuccess) {
+                return new OrderResult(order.id(), false, "Inventory reservation failed");
+            }
+
+            emailService.sendConfirmation(order);
+
+            return new OrderResult(order.id(), true, "Order processed successfully");
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+
     }
 
 
@@ -103,7 +117,7 @@ public class OrderProcessor {
                 () -> "Order history: ....", executorService
         );
         CompletableFuture<String> inventory = CompletableFuture.supplyAsync(
-                () -> "Inventory: ...."
+                () -> "Inventory: ....", executorService
         );
 
         return customer.thenCombine(history, (c, h) -> c + "\n" + h)
@@ -122,7 +136,6 @@ public class OrderProcessor {
                 .map(CompletableFuture::join)
                 .toList();
     }
-
 
 
 }

@@ -7,7 +7,7 @@ public class BookingSystem {
     private static final int TOTAL_SEATS = 20;
     private final Map<Integer, String> reservations = new ConcurrentHashMap<>();
 
-    public boolean reserve(int seatNumber, String customer) {
+    public synchronized boolean reserve(int seatNumber, String customer) {
         if (seatNumber < 1 || seatNumber > TOTAL_SEATS) {
             return false;
         }
