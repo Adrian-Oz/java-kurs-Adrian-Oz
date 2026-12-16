@@ -37,14 +37,13 @@ public class Main {
 
         System.out.println(DateProcessor.businessDaysPerMonth(2026));
 
-        System.out.println(DateProcessor.nthWeekdayOfMonth(YearMonth.of(2026,11),DayOfWeek.THURSDAY,3));
+        System.out.println(DateProcessor.nthWeekdayOfMonth(YearMonth.of(2026, 11), DayOfWeek.THURSDAY, 3));
 
-        LocalDateTime from = LocalDateTime.of(1997, 12, 20, 0,0 );
+        LocalDateTime from = LocalDateTime.of(1997, 12, 20, 0, 0);
         LocalDateTime to = LocalDateTime.of(2026, 12, 14, 0, 0);
 
         System.out.println(DateProcessor.howLong(from, to));
     }
-
 
 
 }

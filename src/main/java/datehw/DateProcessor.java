@@ -4,10 +4,7 @@ import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAdjuster;
 import java.time.temporal.TemporalAdjusters;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class DateProcessor {
@@ -69,24 +66,31 @@ public class DateProcessor {
     }
 
     // could change it to enumMap so it would be in order ?
-    public static Map<Month,Long> businessDaysPerMonth(int year) {
+    public static Map<Month, Long> businessDaysPerMonth(int year) {
         return Year.of(year)
                 .atDay(1)
-                .datesUntil(Year.of(year+1).atDay(1))
+                .datesUntil(Year.of(year + 1).atDay(1))
                 .filter(date -> {
                     DayOfWeek day = date.getDayOfWeek();
-                    return day != DayOfWeek.SATURDAY &&  day != DayOfWeek.SUNDAY;
+                    return day != DayOfWeek.SATURDAY && day != DayOfWeek.SUNDAY;
                 }).collect(Collectors.groupingBy(
                         LocalDate::getMonth,
+                        () -> new EnumMap<>(Month.class),
                         Collectors.counting()
                 ));
     }
+
     public static LocalDate nthWeekdayOfMonth(YearMonth month, DayOfWeek day, int n) {
-        return month.atDay(1).with(TemporalAdjusters.dayOfWeekInMonth(n,day));
+       LocalDate result = month.atDay(1).with(TemporalAdjusters.dayOfWeekInMonth(n, day));
+
+       if(!YearMonth.from(result).equals(month)) {
+           throw  new IllegalArgumentException("Weekday is outside of the Month");
+       }
+       return result;
     }
 
     public static String howLong(LocalDateTime from, LocalDateTime to) {
-        Period period = Period.between(from.toLocalDate(),to.toLocalDate());
+        Period period = Period.between(from.toLocalDate(), to.toLocalDate());
 
         LocalDateTime rest = from.plus(period);
 
@@ -101,9 +105,7 @@ public class DateProcessor {
                 period.getDays(),
                 hours,
                 minutes
-                );
-
-
+        );
     }
 
 }
